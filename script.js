@@ -38,6 +38,7 @@ function gameBoard() {
                 const lastItem = firstItem + 3
                 const row = board.slice(firstItem, lastItem);
                 if (isConsecutiveThree(row)) {
+                    row.forEach((square) => square.changeToWinner());
                     return true
                 }
             }
@@ -52,6 +53,7 @@ function gameBoard() {
                     }
                 } );
                 if (isConsecutiveThree(column)) {
+                    column.forEach((square) => square.changeToWinner());
                     return true
                 }
             }
@@ -66,6 +68,7 @@ function gameBoard() {
                     }
                 } );
                 if (isConsecutiveThree(diagonal)) {
+                    diagonal.forEach((square) => square.changeToWinner());
                     return true
                 }
             }
@@ -81,19 +84,24 @@ function gameBoard() {
         }
     };
 
+    const getWinningSquares = (squares) => {
+        return squares
+    }
+
     return {
         getBoard,
         displayBoard,
         emptyBoardSquares,
         placeOnBoard,
         checkBoardForWinner,
+        getWinningSquares,
         deleteBoard
     };
 }
 
 function square(position) {
-    let boardPosition = position
     let content = null;
+    let winner = false
     
     const getContent = () => content;
     const changeContent = (newContent) => {
@@ -107,10 +115,20 @@ function square(position) {
         return false
     }
 
+    const changeToWinner = () => {
+        winner = true
+    }
+
+    const isWinner = () => {
+        return winner
+    }
+
     return {
         getContent,
         changeContent,
-        isEmpty
+        isEmpty,
+        changeToWinner,
+        isWinner
     }
 }
 
@@ -283,6 +301,10 @@ function ScreenController() {
             } else {
                 squareEl.classList.add("occupied")
                 squareEl.textContent = board[i].getContent()
+
+                if (game.getGameFinished() && board[i].isWinner()) {
+                    squareEl.classList.add("winning-square");
+                }
             }
             boardEl.appendChild(squareEl)
         }
@@ -291,10 +313,12 @@ function ScreenController() {
     function updateText(game, player, gameUI) {
 
         const finishedGame = () => {
+            gameUI.gameInfo.removeChild(gameUI.gameInfo.firstChild);
+
             const playerIndicator = document.querySelector(".player-indicator");
             
             if (game.getWinner()) {
-                playerIndicator.textContent = `${game.getWinner().name} WON!`
+                playerIndicator.textContent = `${game.getWinner().name} WINS!`
             } else {
                 playerIndicator.textContent = "IT'S A TIE!"
             }
@@ -303,11 +327,11 @@ function ScreenController() {
         const ongoingGame = () => {
             gameUI.gameInfo.replaceChildren();
 
-            const turnCount = document.createElement("p");
+            const turnCount = document.createElement("h2");
             turnCount.classList.add("turnCount");
             turnCount.textContent = `Turn #${game.getTurn()}`
 
-            const playerIndicator = document.createElement("p");
+            const playerIndicator = document.createElement("h2");
             playerIndicator.classList.add("player-indicator");
             playerIndicator.textContent = `${player.name}'s turn! (${player.piece}'s)`
 

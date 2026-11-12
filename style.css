@@ -50,6 +50,9 @@ table {
 /* -------------------------------- */
 
 body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     background-color: hsl(225, 11%, 15%);
     color: hsl(228, 25%, 92%);
     width: 100vw;
@@ -71,11 +74,28 @@ main {
     flex-direction: column;
     align-items: center;
     width: 100%;
-    height: 75%;
     gap: 2.5rem;
 }
 
 .start-screen {
+}
+
+.play-button {
+    width: 8rem;
+    height: 4rem;
+    border-radius: 5rem;
+    background-color: hsla(33, 78%, 91%, 0.815);
+    font-size: 20px;
+}
+
+.play-button:hover {
+    cursor: pointer;
+    background-color: white;
+}
+
+.play-button:active {
+    cursor: pointer;
+    background-color: hsla(0, 0%, 100%, 0.75);
 }
 
 .game-container {
@@ -90,7 +110,7 @@ main {
     display: flex;
     justify-content: center;
     gap: 1rem;
-    width: 50%;
+    width: 75%;
 }
 
 .game-board-container {
@@ -109,9 +129,11 @@ main {
 }
 
 .square {
+    display: flex;
     min-width: 8rem;
     min-height: 8rem;
-    border: 1px solid white
+    border: 1px solid white;
+    font-size: 50px;
 }
 
 .square.empty:hover,
@@ -123,4 +145,35 @@ main {
 .square.empty:active {
     cursor: pointer;
     background-color: hsla(0, 0%, 100%, 0.75);
+}
+
+.square.occupied {
+    text-align: center;
+    justify-content: center;
+    align-items: center;
+}
+
+.winning-square {
+    background-color: green;
+}
+
+footer {
+    display: flex;
+    justify-content: center;
+}
+
+.github-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: white;
+    text-decoration: none;
+}
+
+.github-link:hover {
+    color: lightblue;
+}
+
+.github-link:active {
+    color: hsla(33, 78%, 91%, 0.815);
 }

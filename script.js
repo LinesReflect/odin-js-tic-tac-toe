@@ -133,7 +133,6 @@ function square(position) {
 }
 
 
-
 function Player() {
     let name = null
     let piece = null
@@ -284,13 +283,15 @@ function ScreenController() {
         })
 
         const formContent = document.createElement("div");
+        formContent.classList.add("form-content-container");
         form.append(formContent);
 
         const firstInputDiv = document.createElement("div");
+        firstInputDiv.classList.add("name-input-container");
         formContent.append(firstInputDiv);
 
         const playerOneNameInputLabel = document.createElement("label");
-        playerOneNameInputLabel.for = "keep-yes"
+        playerOneNameInputLabel.htmlFor = "player-one-name"
         playerOneNameInputLabel.textContent = `Player 1's name:`
 
         const playerOneNameInput = document.createElement("input");
@@ -304,10 +305,11 @@ function ScreenController() {
         firstInputDiv.append(playerOneNameInputLabel, playerOneNameInput)
 
         const secondInputDiv = document.createElement("div");
+        secondInputDiv.classList.add("name-input-container");
         formContent.append(secondInputDiv);
 
         const playerTwoNameInputLabel = document.createElement("label");
-        playerTwoNameInputLabel.for = "keep-yes"
+        playerTwoNameInputLabel.htmlFor = "player-two-name"
         playerTwoNameInputLabel.textContent = `Player 2's name:`
 
         const playerTwoNameInput = document.createElement("input");
@@ -352,6 +354,7 @@ function ScreenController() {
         })
         
         const formContent = document.createElement("div");
+        formContent.classList.add("keep-names-form-container")
         form.append(formContent);
 
         const formFieldset = document.createElement("fieldset");
@@ -362,6 +365,7 @@ function ScreenController() {
         formFieldset.append(fieldsetLegend);
 
         const inputDiv = document.createElement("div");
+        inputDiv.classList.add("radio-options-container");
         formFieldset.append(inputDiv);
 
         const yesInput = document.createElement("input");
@@ -374,8 +378,11 @@ function ScreenController() {
         });
 
         const yesLabel = document.createElement("label");
-        yesLabel.for = "keep-yes"
-        yesLabel.textContent = "Yes"
+        yesLabel.htmlFor = "keep-yes";
+        yesLabel.textContent = "Yes";
+
+        const yesContainer = document.createElement("div");
+        yesContainer.classList.add("radio-button-container");
 
         const noInput = document.createElement("input");
         setAttributes(noInput, {
@@ -386,11 +393,17 @@ function ScreenController() {
             required: true
         });
 
-        const noLabel = document.createElement("label");
-        noLabel.for = "keep-no"
-        noLabel.textContent = "No"
+        yesContainer.append(yesInput, yesLabel);
 
-        inputDiv.append(yesInput, yesLabel, noInput, noLabel);
+        const noLabel = document.createElement("label");
+        noLabel.htmlFor = "keep-no";
+        noLabel.textContent = "No";
+
+        const noContainer = document.createElement("div");
+        noContainer.classList.add("radio-button-container");
+        noContainer.append(noInput, noLabel);
+
+        inputDiv.append(yesContainer, noContainer);
 
         const submitDiv = document.createElement("div");
 
@@ -404,12 +417,6 @@ function ScreenController() {
         formContent.append(submitDiv);
 
         gameUI.main.append(form);
-    }
-
-    function reuseNames(game) {
-        const names = [];
-
-        
     }
     
     function startGame(names) {

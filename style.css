@@ -177,3 +177,7 @@ footer {
 .github-link:active {
     color: hsla(33, 78%, 91%, 0.815);
 }
+
+@media (width: 768px) {
+    
+}

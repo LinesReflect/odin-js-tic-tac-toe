@@ -134,26 +134,44 @@ function square(position) {
 
 
 
-function Player(name, piece) {
-    this.name = name
-    this.piece = piece
+function Player() {
+    let name = null
+    let piece = null
+
+    const setName = (newName) => name = newName;
+    const getName = () => name;
+    
+    const setPiece = (newPiece) => piece = newPiece;
+    const getPiece = () => piece;
+
+    return {
+        setName,
+        getName,
+        setPiece,
+        getPiece
+    }
 }
 
-function Game(
-    playerOneName = "Player One",
-    playerTwoName = "Player Two"
-) {
-
-    let winner = null;
-    let playerTurn = null
+function Game(names) {
+    const players = [];
     const board = gameBoard();
     let turn = 0;
+    let playerTurn = null;
     let gameFinished = false
+    let winner = null;
+    
 
-    const players = [
-        new Player(playerOneName, "X"),
-        new Player(playerTwoName, "O")
-    ];
+    const setupPlayers = () => {
+        const playerOne = Player()
+        playerOne.setName(names["player-one-name-input"])
+        playerOne.setPiece("X")
+
+        const playerTwo = Player()
+        playerTwo.setName(names["player-two-name-input"]);
+        playerTwo.setPiece("O");
+
+        players.push(playerOne, playerTwo);
+    }
 
     const turnIndicator = document.createElement("p");
     turnIndicator.classList.add("turn-indicator");
@@ -191,7 +209,7 @@ function Game(
     }
 
     const placePiece = (square) => {
-        square.changeContent(playerTurn.piece);
+        square.changeContent(playerTurn.getPiece());
     }
 
     const endGame = () => {
@@ -208,11 +226,15 @@ function Game(
 
     const getPlayerTurn = () => playerTurn;
 
+    const getPlayers = () => players;
+
     return {
+        setupPlayers,
         getBoard,
         getTurn,
         getPlayerTurn,
         playTurn,
+        getPlayers,
         getGameFinished,
         getWinner
     }
@@ -220,16 +242,184 @@ function Game(
 }
 
 function ScreenController() {
-    startGame()
-    
-    function startGame() {
-        const game = Game()
-        const board = game.getBoard()
-        const gameUI = UI()
-        
+    preGame()
 
-        game.playTurn()
-        updateScreen(game, board, gameUI)
+    function preGame(names) {
+        const main = document.querySelector("main");
+        main.replaceChildren();
+
+        if (names) {
+            startGame({"player-one-name-input": names[0], "player-two-name-input": names[1]});
+        }else {
+            getNames();
+        }
+    }
+
+    function askToKeepNames(game, gameUI) {
+        gameUI.main.replaceChildren()
+        keepNamesForm(game, gameUI);
+    }
+
+    function getNames() {
+        const main = document.querySelector("main");
+        main.replaceChildren();
+
+        getNamesForm();        
+    }
+
+    function getNamesForm() {
+        const main = document.querySelector("main");
+        let names = null
+
+        form = document.createElement("form");
+        form.name = "get-names-form"
+        form.action = ""
+        form.method = "GET"
+        form.addEventListener("submit", (e) => {
+            e.preventDefault()
+            const formData = new FormData(e.target);
+            const formValues = Object.fromEntries(formData);
+            names = formValues;
+            startGame(formValues)
+        })
+
+        const formContent = document.createElement("div");
+        form.append(formContent);
+
+        const firstInputDiv = document.createElement("div");
+        formContent.append(firstInputDiv);
+
+        const playerOneNameInputLabel = document.createElement("label");
+        playerOneNameInputLabel.for = "keep-yes"
+        playerOneNameInputLabel.textContent = `Player 1's name:`
+
+        const playerOneNameInput = document.createElement("input");
+        setAttributes(playerOneNameInput, {
+            type: "text",
+            id: "player-one-name",
+            name: "player-one-name-input",
+            required: true
+        });
+
+        firstInputDiv.append(playerOneNameInputLabel, playerOneNameInput)
+
+        const secondInputDiv = document.createElement("div");
+        formContent.append(secondInputDiv);
+
+        const playerTwoNameInputLabel = document.createElement("label");
+        playerTwoNameInputLabel.for = "keep-yes"
+        playerTwoNameInputLabel.textContent = `Player 2's name:`
+
+        const playerTwoNameInput = document.createElement("input");
+        setAttributes(playerTwoNameInput, {
+            type: "text",
+            id: "player-two-name",
+            name: "player-two-name-input",
+            required: true
+        });
+
+        secondInputDiv.append(playerTwoNameInputLabel, playerTwoNameInput)
+
+        const submitDiv = document.createElement("div");
+
+        const submitBtn = document.createElement("button");
+        submitBtn.id = "submit-btn";
+        submitBtn.type = "submit";
+        submitBtn.textContent = "Submit";
+
+        submitDiv.append(submitBtn);
+
+        formContent.append(submitDiv);
+
+        main.append(form);
+    }
+
+    function keepNamesForm(game, gameUI) {
+        form = document.createElement("form");
+        form.name = "keep-names-form"
+        form.action = ""
+        form.method = "GET"
+        form.addEventListener("submit", (e) => {
+            e.preventDefault()
+            const formData = new FormData(e.target);
+            const formValues = Object.fromEntries(formData);
+            if (formValues["keep-names"] === "true") {
+                const names = [game.getPlayers()[0].getName(), game.getPlayers()[1].getName()];
+                preGame(names)
+            } else {
+                preGame()
+            }
+        })
+        
+        const formContent = document.createElement("div");
+        form.append(formContent);
+
+        const formFieldset = document.createElement("fieldset");
+        formContent.append(formFieldset);
+
+        const fieldsetLegend = document.createElement("legend");
+        fieldsetLegend.textContent = "Keep the same names?";
+        formFieldset.append(fieldsetLegend);
+
+        const inputDiv = document.createElement("div");
+        formFieldset.append(inputDiv);
+
+        const yesInput = document.createElement("input");
+        setAttributes(yesInput, {
+            type: "radio",
+            id: "keep-yes",
+            name: "keep-names",
+            value: true,
+            required: true
+        });
+
+        const yesLabel = document.createElement("label");
+        yesLabel.for = "keep-yes"
+        yesLabel.textContent = "Yes"
+
+        const noInput = document.createElement("input");
+        setAttributes(noInput, {
+            type: "radio",
+            id: "keep-no",
+            name: "keep-names",
+            value: false,
+            required: true
+        });
+
+        const noLabel = document.createElement("label");
+        noLabel.for = "keep-no"
+        noLabel.textContent = "No"
+
+        inputDiv.append(yesInput, yesLabel, noInput, noLabel);
+
+        const submitDiv = document.createElement("div");
+
+        const submitBtn = document.createElement("button");
+        submitBtn.id = "submit-btn";
+        submitBtn.type = "submit";
+        submitBtn.textContent = "Submit";
+
+        submitDiv.append(submitBtn);
+
+        formContent.append(submitDiv);
+
+        gameUI.main.append(form);
+    }
+
+    function reuseNames(game) {
+        const names = [];
+
+        
+    }
+    
+    function startGame(names) {
+        const game = Game(names);
+        game.setupPlayers();
+        const board = game.getBoard();
+        const gameUI = UI();
+        
+        game.playTurn();
+        updateScreen(game, board, gameUI);
 
         return game
     }
@@ -267,17 +457,17 @@ function ScreenController() {
         gameUI.gameBoardContainer.appendChild(boardEl)
 
         if (game.getGameFinished()) {
-            createPlayAgainBtn(gameUI)
+            createPlayAgainBtn(game, gameUI)
         }
     }
 
-    function createPlayAgainBtn(gameUI) {
+    function createPlayAgainBtn(game, gameUI) {
         const playAgainBtn = createElement("button", "play-button");
         playAgainBtn.addEventListener("click", () => {
-            startGame()
+            askToKeepNames(game, gameUI);
         });
         playAgainBtn.textContent = "Play Again";
-        gameUI.main.appendChild(playAgainBtn);
+        gameUI.main.append(playAgainBtn);
     }
 
     function updateBoardDisplay(game, board, gameUI) {
@@ -318,7 +508,7 @@ function ScreenController() {
             const playerIndicator = document.querySelector(".player-indicator");
             
             if (game.getWinner()) {
-                playerIndicator.textContent = `${game.getWinner().name} WINS!`
+                playerIndicator.textContent = `${game.getWinner().getName()} WINS!`
             } else {
                 playerIndicator.textContent = "IT'S A TIE!"
             }
@@ -333,7 +523,7 @@ function ScreenController() {
 
             const playerIndicator = document.createElement("h2");
             playerIndicator.classList.add("player-indicator");
-            playerIndicator.textContent = `${player.name}'s turn! (${player.piece}'s)`
+            playerIndicator.textContent = `${player.getName()}'s turn! (${player.getPiece()}'s)`
 
             gameUI.gameInfo.append(turnCount, playerIndicator);
         }
@@ -366,6 +556,12 @@ function createElement (type, elementClass) {
     element = document.createElement(`${type}`)
     element.classList.add(`${elementClass}`)
     return element
+}
+
+function setAttributes(el, attribs) {
+    Object.entries(attribs).forEach(([key, value]) => {
+        el.setAttribute(key, value);
+    });
 }
 
 const newGame = gameInitializer()

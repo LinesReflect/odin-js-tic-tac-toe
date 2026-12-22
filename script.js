@@ -78,6 +78,13 @@ function gameBoard() {
         }
         return  null
     }
+
+    const resetBoard = () => {
+        for (const square of board) {
+            square.resetSquare()
+        }
+    }
+
     const deleteBoard = () => {
         while (target.hasChildNodes()) {
             target.removeChild(target.firstChild);
@@ -95,6 +102,7 @@ function gameBoard() {
         placeOnBoard,
         checkBoardForWinner,
         getWinningSquares,
+        resetBoard,
         deleteBoard
     };
 }
@@ -104,9 +112,11 @@ function square(position) {
     let winner = false
     
     const getContent = () => content;
+
     const changeContent = (newContent) => {
         content = newContent
     }
+
     const isEmpty = () => {
         if (content === null) {
             return true
@@ -115,8 +125,12 @@ function square(position) {
         return false
     }
 
+    const resetSquare = () => {
+        changeContent(null);
+    }
+
     const changeToWinner = () => {
-        winner = true
+        winner = true;
     }
 
     const isWinner = () => {
@@ -127,6 +141,7 @@ function square(position) {
         getContent,
         changeContent,
         isEmpty,
+        resetSquare,
         changeToWinner,
         isWinner
     }
@@ -211,6 +226,13 @@ function Game(names) {
         square.changeContent(playerTurn.getPiece());
     }
 
+    const restartGame = () => {
+        turn = 0;
+        playerTurn = null;
+        board.resetBoard();
+        playTurn();
+    }
+
     const endGame = () => {
         return gameFinished = true;
     }
@@ -234,6 +256,7 @@ function Game(names) {
         getPlayerTurn,
         playTurn,
         getPlayers,
+        restartGame,
         getGameFinished,
         getWinner
     }
@@ -424,6 +447,10 @@ function ScreenController() {
         game.setupPlayers();
         const board = game.getBoard();
         const gameUI = UI();
+        gameUI.restartBtn.addEventListener("click", () => {
+            game.restartGame();
+            updateScreen(game, board, gameUI);
+        });
         
         game.playTurn();
         updateScreen(game, board, gameUI);
@@ -439,7 +466,10 @@ function ScreenController() {
 
         const gameInfo = createElement("div", "game-info");
         const gameBoardContainer = createElement("div", "game-board-container");
-        
+
+        const restartBtn = createElement("button", "restart-btn");
+        restartBtn.textContent = "Restart Game";
+
         gameContainer.append(gameInfo, gameBoardContainer);
         main.append(gameContainer);
 
@@ -447,7 +477,8 @@ function ScreenController() {
             main,
             gameContainer,
             gameInfo,
-            gameBoardContainer
+            gameBoardContainer,
+            restartBtn
         }
 
     }
@@ -463,8 +494,13 @@ function ScreenController() {
         const boardEl = updateBoardDisplay(game, board, gameUI)
         gameUI.gameBoardContainer.appendChild(boardEl)
 
+        if (game.getTurn() > 1) {
+            gameUI.main.append(gameUI.restartBtn);
+        }
+
         if (game.getGameFinished()) {
-            createPlayAgainBtn(game, gameUI)
+            gameUI.main.removeChild(gameUI.restartBtn);
+            createPlayAgainBtn(game, gameUI);
         }
     }
 

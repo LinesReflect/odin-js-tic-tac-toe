@@ -77,10 +77,8 @@ main {
     gap: 2.5rem;
 }
 
-.start-screen {
-}
-
-.play-button {
+.play-button,
+.restart-btn {
     width: 8rem;
     height: 4rem;
     border-radius: 5rem;

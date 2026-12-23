@@ -1,4 +1,4 @@
-# Odin Library
+# Odin Tic-Tac-Toe
 
 ## Live Demo
 https://linesreflect.github.io/odin-js-tic-tac-toe/

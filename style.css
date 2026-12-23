@@ -191,6 +191,16 @@ radio-button-container {
     align-items: center;
 }
 
+.keep-names-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.keep-names-container > *:hover {
+    cursor: pointer;
+}
+
 footer {
     display: flex;
     justify-content: center;

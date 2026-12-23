@@ -277,11 +277,6 @@ function ScreenController() {
         }
     }
 
-    function askToKeepNames(game, gameUI) {
-        gameUI.main.replaceChildren()
-        keepNamesForm(game, gameUI);
-    }
-
     function getNames() {
         const main = document.querySelector("main");
         main.replaceChildren();
@@ -291,7 +286,6 @@ function ScreenController() {
 
     function getNamesForm() {
         const main = document.querySelector("main");
-        let names = null
 
         form = document.createElement("form");
         form.name = "get-names-form"
@@ -322,8 +316,10 @@ function ScreenController() {
             type: "text",
             id: "player-one-name",
             name: "player-one-name-input",
+            value: "Player 1",
             required: true
         });
+        setNameInputEventListeners(playerOneNameInput, 1)
 
         firstInputDiv.append(playerOneNameInputLabel, playerOneNameInput)
 
@@ -340,8 +336,10 @@ function ScreenController() {
             type: "text",
             id: "player-two-name",
             name: "player-two-name-input",
+            value: "Player 2",
             required: true
         });
+        setNameInputEventListeners(playerTwoNameInput, 2)
 
         secondInputDiv.append(playerTwoNameInputLabel, playerTwoNameInput)
 
@@ -350,7 +348,7 @@ function ScreenController() {
         const submitBtn = document.createElement("button");
         submitBtn.id = "submit-btn";
         submitBtn.type = "submit";
-        submitBtn.textContent = "Submit";
+        submitBtn.textContent = "Play";
 
         submitDiv.append(submitBtn);
 
@@ -359,87 +357,17 @@ function ScreenController() {
         main.append(form);
     }
 
-    function keepNamesForm(game, gameUI) {
-        form = document.createElement("form");
-        form.name = "keep-names-form"
-        form.action = ""
-        form.method = "GET"
-        form.addEventListener("submit", (e) => {
-            e.preventDefault()
-            const formData = new FormData(e.target);
-            const formValues = Object.fromEntries(formData);
-            if (formValues["keep-names"] === "true") {
-                const names = [game.getPlayers()[0].getName(), game.getPlayers()[1].getName()];
-                preGame(names)
-            } else {
-                preGame()
+    function setNameInputEventListeners(input, num) {
+        input.addEventListener('focus', () => {
+            if (input.value === `Player ${num}`) {
+              input.value = '';
             }
-        })
-        
-        const formContent = document.createElement("div");
-        formContent.classList.add("keep-names-form-container")
-        form.append(formContent);
-
-        const formFieldset = document.createElement("fieldset");
-        formContent.append(formFieldset);
-
-        const fieldsetLegend = document.createElement("legend");
-        fieldsetLegend.textContent = "Keep the same names?";
-        formFieldset.append(fieldsetLegend);
-
-        const inputDiv = document.createElement("div");
-        inputDiv.classList.add("radio-options-container");
-        formFieldset.append(inputDiv);
-
-        const yesInput = document.createElement("input");
-        setAttributes(yesInput, {
-            type: "radio",
-            id: "keep-yes",
-            name: "keep-names",
-            value: true,
-            required: true
-        });
-
-        const yesLabel = document.createElement("label");
-        yesLabel.htmlFor = "keep-yes";
-        yesLabel.textContent = "Yes";
-
-        const yesContainer = document.createElement("div");
-        yesContainer.classList.add("radio-button-container");
-
-        const noInput = document.createElement("input");
-        setAttributes(noInput, {
-            type: "radio",
-            id: "keep-no",
-            name: "keep-names",
-            value: false,
-            required: true
-        });
-
-        yesContainer.append(yesInput, yesLabel);
-
-        const noLabel = document.createElement("label");
-        noLabel.htmlFor = "keep-no";
-        noLabel.textContent = "No";
-
-        const noContainer = document.createElement("div");
-        noContainer.classList.add("radio-button-container");
-        noContainer.append(noInput, noLabel);
-
-        inputDiv.append(yesContainer, noContainer);
-
-        const submitDiv = document.createElement("div");
-
-        const submitBtn = document.createElement("button");
-        submitBtn.id = "submit-btn";
-        submitBtn.type = "submit";
-        submitBtn.textContent = "Submit";
-
-        submitDiv.append(submitBtn);
-
-        formContent.append(submitDiv);
-
-        gameUI.main.append(form);
+          });
+        input.addEventListener('blur', () => {
+            if (input.value.trim() === '') {
+              input.value = `Player ${num}`;
+            }
+          });
     }
     
     function startGame(names) {
@@ -448,8 +376,13 @@ function ScreenController() {
         const board = game.getBoard();
         const gameUI = UI();
         gameUI.restartBtn.addEventListener("click", () => {
-            game.restartGame();
-            updateScreen(game, board, gameUI);
+            if (gameUI.keepNamesBtn.checked) {
+                game.restartGame();
+                updateScreen(game, board, gameUI);
+            }else {
+                preGame();
+            }
+            
         });
         
         game.playTurn();
@@ -467,17 +400,31 @@ function ScreenController() {
         const gameInfo = createElement("div", "game-info");
         const gameBoardContainer = createElement("div", "game-board-container");
 
+
+        const keepNamesContainer = createElement("div", "keep-names-container");
+        const keepNamesBtn = createElement("input", "keep-names-btn");
+        setAttributes(keepNamesBtn, {
+            type: "checkbox",
+            checked: "true"
+        })
+        keepNamesBtn.id = "keep-names-input"
+        const keepNamesLabel = createElement("label", "keep-names-label");
+        keepNamesLabel.htmlFor = "keep-names-input";
+        keepNamesLabel.textContent = "Keep Player Names";
+        keepNamesContainer.append(keepNamesBtn, keepNamesLabel);
+
         const restartBtn = createElement("button", "restart-btn");
         restartBtn.textContent = "Restart Game";
 
         gameContainer.append(gameInfo, gameBoardContainer);
-        main.append(gameContainer);
+        main.append(gameContainer, keepNamesContainer);
 
         return {
             main,
             gameContainer,
             gameInfo,
             gameBoardContainer,
+            keepNamesBtn,
             restartBtn
         }
 
@@ -494,20 +441,24 @@ function ScreenController() {
         const boardEl = updateBoardDisplay(game, board, gameUI)
         gameUI.gameBoardContainer.appendChild(boardEl)
 
-        if (game.getTurn() > 1) {
+        if (game.getTurn() > 1 & !game.getGameFinished()) {
             gameUI.main.append(gameUI.restartBtn);
-        }
-
-        if (game.getGameFinished()) {
+        } else if (game.getGameFinished()) {
             gameUI.main.removeChild(gameUI.restartBtn);
             createPlayAgainBtn(game, gameUI);
+        } else {
+            gameUI.main.removeChild(gameUI.restartBtn);
         }
     }
 
     function createPlayAgainBtn(game, gameUI) {
         const playAgainBtn = createElement("button", "play-button");
         playAgainBtn.addEventListener("click", () => {
-            askToKeepNames(game, gameUI);
+            if (gameUI.keepNamesBtn.checked) {
+                preGame([game.getPlayers()[0].getName(), game.getPlayers()[1].getName()]);
+            }else {
+                preGame();
+            }
         });
         playAgainBtn.textContent = "Play Again";
         gameUI.main.append(playAgainBtn);
@@ -591,13 +542,13 @@ function gameInitializer() {
     main.append(startScreen)
     const playBtn = createElement("button", "play-button");
     playBtn.addEventListener("click", ScreenController);
-    playBtn.textContent = "PLAY"
-    startScreen.append(playBtn)
+    playBtn.textContent = "Create Game";
+    startScreen.append(playBtn);
 }
 
 function createElement (type, elementClass) {
-    element = document.createElement(`${type}`)
-    element.classList.add(`${elementClass}`)
+    element = document.createElement(`${type}`);
+    element.classList.add(`${elementClass}`);
     return element
 }
 
